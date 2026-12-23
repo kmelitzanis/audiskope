@@ -2,8 +2,8 @@
 # Build unmodified official FFmpeg using only built-in audio components.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-VERSION=8.0.1
-SHA256=05ee0b03119b45c0bdb4df654b96802e909e0a752f72e4fe3794f487229e5a41
+VERSION=8.0.4
+SHA256=4ac09a40b68b0d5328c195b264ed92021d821bfc26dfba80c3be25c47aec2e3a
 case "$(uname -s)" in
   Darwin) PLATFORM=darwin; CC=clang ;;
   Linux) PLATFORM=linux; CC=gcc ;;

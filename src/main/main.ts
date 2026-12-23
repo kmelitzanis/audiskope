@@ -1,4 +1,4 @@
-import { app, BrowserWindow, session } from 'electron';
+import { app, BrowserWindow, Menu, session } from 'electron';
 import * as path from 'path';
 import { INDEX_HTML, registerIpcHandlers } from './ipc';
 
@@ -8,6 +8,30 @@ let mainWindow: BrowserWindow | null = null;
 // systems without GPU acceleration with no spectrogram. The window only shows
 // this app's own local page, so its shaders are trusted content.
 app.commandLine.appendSwitch('enable-unsafe-swiftshader');
+
+/**
+ * Replaces Electron's default menu, whose Reload discards the loaded audio and
+ * whose Help items open electronjs.org in the browser.
+ */
+function createMenu(): void {
+  Menu.setApplicationMenu(Menu.buildFromTemplate([
+    ...(process.platform === 'darwin' ? [{ role: 'appMenu' as const }] : []),
+    { role: 'fileMenu' },
+    { role: 'editMenu' },
+    {
+      label: 'View',
+      submenu: [
+        ...(app.isPackaged ? [] : [{ role: 'reload' as const }, { role: 'toggleDevTools' as const }, { type: 'separator' as const }]),
+        { role: 'resetZoom' },
+        { role: 'zoomIn' },
+        { role: 'zoomOut' },
+        { type: 'separator' },
+        { role: 'togglefullscreen' }
+      ]
+    },
+    { role: 'windowMenu' }
+  ]));
+}
 
 function createWindow(): void {
   mainWindow = new BrowserWindow({
@@ -22,6 +46,7 @@ function createWindow(): void {
       nodeIntegration: false,
       contextIsolation: true,
       sandbox: true,
+      devTools: !app.isPackaged,
       spellcheck: false
     },
     titleBarStyle: 'hiddenInset',
@@ -55,6 +80,7 @@ app.whenReady().then(() => {
   // Audio analysis needs no camera, microphone, notifications or other permissions.
   session.defaultSession.setPermissionRequestHandler((_webContents, _permission, callback) => callback(false));
   session.defaultSession.setPermissionCheckHandler(() => false);
+  createMenu();
   createWindow();
 });
 

@@ -24,17 +24,17 @@ jobs:
       prerelease: ${{ steps.plan.outputs.prerelease }}
       build: ${{ steps.plan.outputs.build }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           fetch-depth: 0
           persist-credentials: false
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
+      - uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: '22'
       - run: pnpm run test:release
       - id: plan
-        uses: actions/github-script@v7
+        uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b # v7.1.0
         with:
           script: |
             const { releaseVersion } = require('./scripts/release-version.cjs');
@@ -86,11 +86,11 @@ jobs:
     env:
       CSC_IDENTITY_AUTO_DISCOVERY: 'false'
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
+      - uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: '22'
           architecture: ${{ matrix.arch }}
@@ -100,7 +100,7 @@ jobs:
           EXPECTED_ARCH: ${{ matrix.arch }}
         run: node -e "if(process.arch !== process.env.EXPECTED_ARCH) process.exit(1)"
       - run: pnpm install --frozen-lockfile
-      - uses: msys2/setup-msys2@v2
+      - uses: msys2/setup-msys2@44f5200f40cc9c28b5d3fdc83540783f92d61f5e # v2.35.0
         if: runner.os == 'Windows'
         with:
           msystem: MINGW64
@@ -115,6 +115,7 @@ jobs:
         run: bash scripts/build-audio.sh
       - run: pnpm run build
       - run: pnpm run typecheck
+      - run: pnpm run test:unit
       - run: pnpm run test:native
       - name: Check native binary redistribution and collect notices
         run: pnpm run release:check
@@ -131,7 +132,7 @@ jobs:
       - name: Bundle target-specific license inventory
         shell: bash
         run: tar -czf "release/notices-${{ matrix.id }}.tar.gz" LICENSE THIRD_PARTY_NOTICES.md third-party
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: installers-${{ matrix.id }}
           if-no-files-found: error
@@ -148,19 +149,16 @@ jobs:
     permissions:
       contents: write
     env:
-      # Falls back to the built-in token. Set a RELEASE_TOKEN secret (a PAT with
-      # the Contents scope) only if the repository cannot grant GITHUB_TOKEN
-      # write access to contents.
-      GH_TOKEN: ${{ secrets.RELEASE_TOKEN || github.token }}
+      GH_TOKEN: ${{ github.token }}
       RELEASE_TAG: ${{ needs.version.outputs.tag }}
       PRERELEASE: ${{ needs.version.outputs.prerelease }}
       RELEASE_SHA: ${{ github.sha }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           fetch-depth: 0
           persist-credentials: false
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           pattern: installers-*
           merge-multiple: true
@@ -178,16 +176,6 @@ jobs:
           done
           git archive --format=tar.gz --prefix="Audiskope-${version}/" --output="release-assets/Audiskope-${version}-source.tar.gz" "$RELEASE_SHA"
           (cd release-assets && sha256sum * > SHA256SUMS.txt)
-      # A 403 when creating the release means the token was denied a permission
-      # this job requested. `push: false` means the repository Actions setting
-      # caps GITHUB_TOKEN at read-only (Settings -> Actions -> General ->
-      # Workflow permissions -> Read and write permissions). `push: true`
-      # instead points at a ruleset protecting the v* tag.
-      - name: Report effective token permissions
-        run: |
-          echo "Token repository permissions:"
-          gh api "repos/$GITHUB_REPOSITORY" --jq '.permissions' \
-            || echo "could not read permissions"
       # The release body is this version's CHANGELOG.md section, followed by
       # GitHub's generated list of changes and the full comparison link. The
       # comparison starts at the previous version tag, even when its GitHub

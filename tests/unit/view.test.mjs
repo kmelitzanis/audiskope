@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { frequencyAt, panRange, preciseTime, zoomRange } from '../../dist/renderer/utils/spectrumView.js';
+import { frequencyAt, nearestBin, panRange, preciseTime, zoomRange } from '../../dist/renderer/utils/spectrumView.js';
 import { rampStops, sampleScheme } from '../../dist/renderer/utils/palette.js';
 import { formatTime } from '../../dist/renderer/utils/helpers.js';
 
@@ -23,6 +23,15 @@ test('maps plot coordinates and formats times', () => {
   assert.equal(preciseTime(0), '0:00.000');
   assert.equal(preciseTime(61.2345), '1:01.235');
   assert.equal(formatTime(75.9), '1:15');
+});
+
+test('reads the FFT bin whose centre is closest to the cursor', () => {
+  const nyquist = 22050, bins = 4096, width = nyquist / bins;
+  assert.equal(nearestBin(100 * width, nyquist, bins), 100);
+  assert.equal(nearestBin(100.4 * width, nyquist, bins), 100);
+  assert.equal(nearestBin(100.6 * width, nyquist, bins), 101);
+  assert.equal(nearestBin(0, nyquist, bins), 0);
+  assert.equal(nearestBin(nyquist, nyquist, bins), bins - 1);
 });
 
 test('palettes clamp intensity and cover the ramp', () => {

@@ -5,6 +5,11 @@ export const clamp = (v: number, lo = 0, hi = 1): number => Math.max(lo, Math.mi
 export function frequencyAt(y: number, nyquist: number): number {
   return nyquist * (1 - y);
 }
+// Bin k is centred on k * nyquist / bins, so the closest one is found by
+// rounding; flooring reads up to a whole bin too low.
+export function nearestBin(hz: number, nyquist: number, bins: number): number {
+  return clamp(Math.round(hz / nyquist * bins), 0, bins - 1);
+}
 export function zoomRange(lo: number, hi: number, anchor: number, factor: number): [number, number] {
   const span = clamp((hi - lo) / factor, 1 / 64, 1);
   const start = clamp(lo + (hi - lo) * anchor - span * anchor, 0, 1 - span);

@@ -1,4 +1,4 @@
-import { SpectrumView, fullView, frequencyAt, zoomRange, panRange, clamp, preciseTime } from './utils/spectrumView';
+import { SpectrumView, fullView, frequencyAt, nearestBin, zoomRange, panRange, clamp, preciseTime } from './utils/spectrumView';
 import { AppSettings, ColorScheme, SpectrogramData, AudioMetadata, FileData } from './types';
 import { processWaveform, WaveformBands } from './utils/waveformProcessor';
 import { sampleScheme, rampStops, WAVEFORM_STOPS } from './utils/palette';
@@ -66,7 +66,6 @@ let elements: {
 // Initialize when DOM is ready
 document.addEventListener('DOMContentLoaded', init);
 function init(): void {
-    console.log('Initializing Audiskope...');
     // Get DOM elements
     elements = {
         dropZone: document.getElementById('drop-zone')!,
@@ -104,7 +103,7 @@ function init(): void {
     }
     catch (e) {
         console.error('WebGL not supported:', e);
-        document.getElementById('status')!.textContent = 'WebGL is unavailable, so the spectrogram cannot be drawn.';
+        showAnalysisStatus();
     }
     setupEventListeners();
     handleResize();
@@ -136,7 +135,7 @@ function setupEventListeners(): void {
             e.preventDefault();
             openFile();
         }
-        else if (e.code === 'Space' && e.target === document.body) {
+        else if (e.code === 'Space' && !(e.target instanceof Element && e.target.closest('button, select'))) {
             e.preventDefault();
             togglePlayback();
         }
@@ -205,10 +204,8 @@ function setupEventListeners(): void {
 async function openFile(target: SlotKey = activeSlot): Promise<void> {
     if (isLoading || isProcessing)
         return;
-    console.log('Opening file dialog...');
     try {
         const filePath = await window.api.openFileDialog();
-        console.log('Selected file:', filePath);
         if (filePath) {
             await loadAudio(() => window.api.readFile(filePath), target);
         }
@@ -259,7 +256,7 @@ async function loadAudio(read: () => Promise<FileData>, target: SlotKey = active
         refreshView();
         elements.playBtn.disabled = false;
         elements.timeline.disabled = false;
-        document.getElementById('status')!.textContent = 'Analysis complete';
+        showAnalysisStatus();
     }
     catch (error) {
         console.error('Error loading audio:', error);
@@ -269,6 +266,12 @@ async function loadAudio(read: () => Promise<FileData>, target: SlotKey = active
         isLoading = false;
         showLoading(false);
     }
+}
+/** Keeps the WebGL failure visible instead of reporting success over a blank plot. */
+function showAnalysisStatus(): void {
+    document.getElementById('status')!.textContent = glRenderer
+        ? 'Analysis complete'
+        : 'WebGL is unavailable, so the spectrogram cannot be drawn.';
 }
 function describeMetadata(m: AudioMetadata): string {
     const depth = m.bitDepth ? `${m.bitDepth}-bit` : 'bit depth N/A';
@@ -347,7 +350,7 @@ async function processSpectrogram(): Promise<void> {
         }
         activateCurrentSlot();
         refreshView();
-        document.getElementById('status')!.textContent = 'Analysis complete';
+        showAnalysisStatus();
     }
     catch (error) {
         settings.fftSize = slots[activeSlot]?.fftSize || 2048;
@@ -663,7 +666,7 @@ function setupSpectrumInteraction(secondary = false): void {
             const windowSeconds = data.bufferLength * 2 / buffer.sampleRate;
             const frameFraction = buffer.duration > windowSeconds ? clamp((time - windowSeconds / 2) / (buffer.duration - windowSeconds)) : 0;
             const frame = Math.round(frameFraction * (data.numFrames - 1));
-            const bin = Math.min(data.bufferLength - 1, Math.floor(hz / (buffer.sampleRate / 2) * data.bufferLength));
+            const bin = nearestBin(hz, buffer.sampleRate / 2, data.bufferLength);
             const value = data.frames[frame][bin];
             const db = value <= 0 ? '≤ −100' : value >= 1 ? '≥ 0' : (value * 100 - 100).toFixed(1);
             tooltip.textContent = `${secondary ? otherKey() : activeSlot} · ${preciseTime(time)} · ${hz.toFixed(1)} Hz · ${db} dBFS\nFFT bin: ${(bin * buffer.sampleRate / (data.bufferLength * 2)).toFixed(1)} Hz · CH 1`;
@@ -673,7 +676,7 @@ function setupSpectrumInteraction(secondary = false): void {
         tooltip.style.top = `${clamp(e.clientY - box.top + 18, 0, Math.max(0, box.height - tooltip.offsetHeight - 4))}px`;
     });
     canvas.addEventListener('keydown', e => {
-        if (!ready())
+        if (!ready() || e.metaKey || e.ctrlKey || e.altKey)
             return;
         if (e.key === '+' || e.key === '=')
             zoom(2);

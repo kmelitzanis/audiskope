@@ -1,9 +1,7 @@
 /* Audiskope landing page.
  *
- * Visibility is CSS-only on purpose. anime.js parks its engine while the
- * document is hidden and does not always restart, so a page opened in a
- * background tab would stay blank if reveals depended on it. It is used here
- * for optional polish only; every element is readable without it.
+ * Visibility is CSS-only on purpose: reveals toggle a class instead of relying
+ * on an animation engine, so a page opened in a background tab never stays blank.
  */
 (() => {
 'use strict';
@@ -201,7 +199,8 @@ if (counters.length) {
       requestAnimationFrame(run);
     }
   }, { threshold: 0.5 });
-  counters.forEach(el => io.observe(el));
+  // The markup holds the final values, for visitors without this script.
+  counters.forEach(el => { if (!REDUCED) el.textContent = (el.dataset.prefix || '') + '0' + (el.dataset.suffix || ''); io.observe(el); });
 }
 
 /* -------------------------------------------------------- palette switch */
@@ -248,6 +247,8 @@ if (sw && stack) {
       note.textContent = `${rel.tag_name} · GPL-3.0 · no account · no telemetry · no network access`;
 
     const ua = navigator.userAgent;
+    // Phones and tablets also report "Mac OS X" or "Linux"; leave them the list.
+    if (/Android|iPhone|iPad|iPod/.test(ua) || navigator.maxTouchPoints > 1 && /Mac/.test(ua)) return;
     const mac = /Mac/.test(ua), win = /Win/.test(ua);
     const wanted = mac ? 'mac-arm64.dmg' : win ? 'win-x64.exe' : 'x86_64.AppImage';
     const match = assets.find(x => x.name.endsWith(wanted));
@@ -255,7 +256,7 @@ if (sw && stack) {
     if (match && btn) {
       btn.href = match.browser_download_url;
       btn.querySelector('span').textContent =
-        'Download for ' + (mac ? 'macOS' : win ? 'Windows' : 'Linux');
+        'Download for ' + (mac ? 'Apple Silicon' : win ? 'Windows' : 'Linux');
     }
   } catch { /* the static links already point at the releases page */ }
 })();

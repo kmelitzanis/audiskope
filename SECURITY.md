@@ -1,4 +1,10 @@
-# Secret scanning
+# Security
+
+## Reporting a vulnerability
+
+Use **Security → Report a vulnerability** on GitHub. If that button is not available, open an issue that asks for a private contact, without describing the problem. Please do not publish details or crafted audio files before a fix is released. Only the latest release receives fixes.
+
+## Secret scanning
 
 The **Secret scanning / Scan secrets** GitHub Actions check runs on every push, pull request and manual dispatch. It scans all fetched Git history with Gitleaks 8.30.1, downloaded from the official release and verified against a pinned SHA-256. The release workflow requires the same scan before proceeding.
 

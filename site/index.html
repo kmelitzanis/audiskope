@@ -14,7 +14,7 @@
 <meta property="og:title" content="Audiskope — desktop spectrogram analyzer">
 <meta property="og:description" content="Inspect and compare audio files with a GPU-accelerated spectrogram. Free and open source.">
 <meta property="og:type" content="website">
-<meta property="og:image" content="assets/app-triband.jpg">
+<meta property="og:image" content="https://kmelitzanis.github.io/audiskope/assets/app-triband.jpg">
 <style>
 :root{
   --bg:#08090b; --panel:#101216; --raised:#171a1f; --line:#23272d; --line-2:#2e333a;
@@ -223,7 +223,7 @@ footer{border-top:1px solid var(--line);padding-block:48px;color:var(--dim);font
 <div class="hero">
   <div class="wrap">
     <span class="eyebrow reveal" data-rev>Free &amp; open source · macOS · Windows · Linux</span>
-    <h1 id="headline" data-line1="See what your audio" data-line2="is made of."></h1>
+    <h1 id="headline" aria-label="See what your audio is made of." data-line1="See what your audio" data-line2="is made of.">See what your audio<br><span class="grad">is made of.</span></h1>
     <p class="lede reveal" data-rev>
       A minimal desktop spectrogram analyzer. Open a file, read time, frequency and level
       under the cursor, and compare two files on shared axes.
@@ -300,10 +300,10 @@ footer{border-top:1px solid var(--line);padding-block:48px;color:var(--dim);font
     </div>
 
     <div class="stats">
-      <div class="stat reveal" data-rev><div class="n" data-count="8192">0</div><div class="l">Maximum FFT size</div></div>
-      <div class="stat reveal" data-rev><div class="n" data-count="4096">0</div><div class="l">Time columns analysed</div></div>
-      <div class="stat reveal" data-rev><div class="n" data-count="100" data-prefix="−" data-suffix=" dB">0</div><div class="l">Intensity floor</div></div>
-      <div class="stat reveal" data-rev><div class="n" data-count="16" data-suffix="-bit">0</div><div class="l">Spectrum texture</div></div>
+      <div class="stat reveal" data-rev><div class="n" data-count="8192">8192</div><div class="l">Maximum FFT size</div></div>
+      <div class="stat reveal" data-rev><div class="n" data-count="4096">4096</div><div class="l">Time columns analysed</div></div>
+      <div class="stat reveal" data-rev><div class="n" data-count="100" data-prefix="−" data-suffix=" dB">−100 dB</div><div class="l">Intensity floor</div></div>
+      <div class="stat reveal" data-rev><div class="n" data-count="16" data-suffix="-bit">16-bit</div><div class="l">Spectrum texture</div></div>
     </div>
   </div>
 </section>
@@ -384,9 +384,10 @@ footer{border-top:1px solid var(--line);padding-block:48px;color:var(--dim);font
     </div>
     <div class="note reveal" data-rev>
       <strong style="color:var(--text)">First launch on macOS.</strong>
-      Builds are signed ad-hoc but not notarized, so macOS blocks the first open.
-      Use <strong style="color:var(--text)">Control-click → Open</strong> and confirm, or clear the
-      quarantine attribute:
+      Builds are signed ad-hoc but not notarized, so macOS 13 or later blocks the first open.
+      Try to open the app once, then allow it in
+      <strong style="color:var(--text)">System Settings → Privacy &amp; Security → Open Anyway</strong>,
+      or clear the quarantine attribute:
       <code>xattr -dr com.apple.quarantine /Applications/Audiskope.app</code>
     </div>
   </div>
@@ -396,7 +397,7 @@ footer{border-top:1px solid var(--line);padding-block:48px;color:var(--dim);font
 
 <footer>
   <div class="wrap foot">
-    <div>© 2026 Audiskope contributors · <a href="https://github.com/kmelitzanis/audiskope/blob/main/LICENSE">GPL-3.0-only</a></div>
+    <div>© 2026 kmelitzanis · <a href="https://github.com/kmelitzanis/audiskope/blob/main/LICENSE">GPL-3.0-only</a></div>
     <div class="foot-right">
       <div class="foot-links">
         <a href="https://github.com/kmelitzanis/audiskope">Source</a>
@@ -409,6 +410,7 @@ footer{border-top:1px solid var(--line);padding-block:48px;color:var(--dim);font
   </div>
 </footer>
 
-<script src="app.js"></script>
+<!-- Without the script nothing would reveal the content the js class hides. -->
+<script src="app.js" onerror="document.documentElement.classList.remove('js')"></script>
 </body>
 </html>

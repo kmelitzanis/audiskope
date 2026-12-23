@@ -217,15 +217,4 @@ export class WebGLSpectrogramRenderer {
         gl.uniform1i(u.uTexture, 0);
         gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     }
-    destroy(): void {
-        const gl = this.gl;
-        if (this.program)
-            gl.deleteProgram(this.program);
-        if (this.texture)
-            gl.deleteTexture(this.texture);
-        if (this.positionBuffer)
-            gl.deleteBuffer(this.positionBuffer);
-        if (this.texCoordBuffer)
-            gl.deleteBuffer(this.texCoordBuffer);
-    }
 }

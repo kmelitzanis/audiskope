@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.2.1
+
+### Security
+
+- Updates the bundled FFmpeg from 8.0.1 to 8.0.4, which fixes known vulnerabilities in the 8.0 branch.
+- Updates Electron to 44.13.3 and electron-builder to 26.
+- Keeps developer tools out of packaged builds, and replaces Electron's default menu, whose Reload discarded the loaded audio and whose Help items opened a website.
+- Pins every GitHub Action to a commit and releases with GitHub's built-in token only.
+
+### Fixes
+
+- Opens files whose tags are larger than 4 MB, such as embedded artwork, instead of reporting them as damaged.
+- Reads the cursor level from the closest FFT bin; it could be one bin too low.
+- Plays and pauses with Space after clicking the spectrogram, not only before anything has focus.
+- Keeps the WebGL error visible after a file loads instead of replacing it with "Analysis complete".
+
 ## 1.2.0
 
 ### Security

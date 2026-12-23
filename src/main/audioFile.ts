@@ -5,6 +5,9 @@ import { nativeTool } from './nativePaths';
 const ffmpeg = nativeTool('ffmpeg');
 const ffprobe = nativeTool('ffprobe');
 const MAX_PCM = 256 * 1024 * 1024;
+// Only the fields used below: tags can hold megabytes of artwork or lyrics,
+// which would overflow maxBuffer and make a valid file look damaged.
+const PROBE_FIELDS = 'stream=codec_name,codec_long_name,sample_rate,channels,duration,bits_per_raw_sample,bits_per_sample,bit_rate:format=duration,bit_rate,format_name';
 export async function readAudioFile(input: string) {
     if (typeof input !== 'string' || !path.isAbsolute(input))
         throw new Error('Select a local audio file.');
@@ -13,7 +16,7 @@ export async function readAudioFile(input: string) {
     if (!stat.isFile())
         throw new Error('Select a file, not a folder.');
     const info = JSON.parse(await new Promise<string>((resolve, reject) => {
-        execFile(ffprobe, ['-v', 'error', '-protocol_whitelist', 'file,pipe', '-select_streams', 'a:0', '-show_streams', '-show_format', '-of', 'json', filePath], { timeout: 30000, maxBuffer: 4 * 1024 * 1024, windowsHide: true }, (e, stdout) => e ? reject(new Error((e as NodeJS.ErrnoException).code === 'ENOENT' ? 'The bundled audio decoder could not start.' : 'Could not read this audio format or the file is damaged.')) : resolve(stdout));
+        execFile(ffprobe, ['-v', 'error', '-protocol_whitelist', 'file,pipe', '-select_streams', 'a:0', '-show_entries', PROBE_FIELDS, '-of', 'json', filePath], { timeout: 30000, maxBuffer: 4 * 1024 * 1024, windowsHide: true }, (e, stdout) => e ? reject(new Error((e as NodeJS.ErrnoException).code === 'ENOENT' ? 'The bundled audio decoder could not start.' : 'Could not read this audio format or the file is damaged.')) : resolve(stdout));
     }));
     const stream = info.streams?.[0];
     if (!stream)

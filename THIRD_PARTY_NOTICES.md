@@ -4,10 +4,11 @@ Audiskope's own code and artwork are GPL-3.0-only. Dependencies keep their own l
 
 | Component | Role | License / source |
 | --- | --- | --- |
-| FFmpeg / FFprobe 8.0.1 | Separate audio decoding/metadata executables | LGPL-2.1-or-later; https://ffmpeg.org/releases/ffmpeg-8.0.1.tar.xz |
+| FFmpeg / FFprobe 8.0.4 | Separate audio decoding/metadata executables | LGPL-2.1-or-later; https://ffmpeg.org/releases/ffmpeg-8.0.4.tar.xz |
 | Electron | Desktop runtime including Chromium and Node.js | MIT plus bundled component licenses; https://github.com/electron/electron |
 | TypeScript | Build compiler, not shipped | Apache-2.0; https://github.com/microsoft/TypeScript |
 | electron-builder | Packaging, not shipped | MIT; https://github.com/electron-userland/electron-builder |
+| @electron/fuses | Disables unused Electron features while packaging, not shipped | MIT; https://github.com/electron/fuses |
 | @types/node | Development types, not shipped | MIT; https://github.com/DefinitelyTyped/DefinitelyTyped |
 | Pillow | Optional icon generation, not shipped | HPND; https://github.com/python-pillow/Pillow |
 
@@ -20,5 +21,7 @@ Electron's LICENSE and LICENSES.chromium.html are preserved. The generated npm i
 The licensing configuration requires no purchased software license. This is not a legal warranty or a determination of patent rights in every jurisdiction. See https://ffmpeg.org/legal.html.
 
 Spek, Serato DJ and rekordbox were visual references. Their logos, screenshots and source code are not included as application assets; no affiliation or endorsement is claimed.
+
+The website's Tux image was created by Larry Ewing (lewing@isc.tamu.edu) with The GIMP. The Apple, Windows and Ubuntu marks on its download cards belong to their owners and only identify the matching build.
 
 Secret scanning uses Gitleaks 8.30.1 (MIT), https://github.com/gitleaks/gitleaks, as CI tooling only; it is not bundled with the application.
